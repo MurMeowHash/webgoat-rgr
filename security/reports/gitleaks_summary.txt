@@ -1,0 +1,5 @@
+gitleaks total: 17
+  jwt 11
+  generic-api-key 4
+  private-key 2
+files: {'JWTRefreshEndpointTest.java': 3, 'JWTTokenTest.java': 3, 'CryptoUtil.java': 2, 'JWTRefreshEndpoint.java': 2, 'JWT.html': 2, 'goat.robot': 1}

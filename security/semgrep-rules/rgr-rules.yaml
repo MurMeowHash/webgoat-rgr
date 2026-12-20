@@ -1,0 +1,46 @@
+rules:
+  - id: rgr-xxe-stax-dtd-not-disabled
+    languages: [java]
+    severity: ERROR
+    message: >
+      XML parsed with a StAX XMLInputFactory that does not disable DTDs
+      (SUPPORT_DTD=false) and external entities. Allows XML External Entity
+      injection (XXE). CWE-611.
+    metadata:
+      cwe: "CWE-611"
+      owasp: "A05:2021 Security Misconfiguration / A03 Injection"
+    patterns:
+      - pattern-inside: |
+          $RT $M(...) { ... }
+      - pattern: $F.createXMLStreamReader(...)
+      - pattern-not-inside: |
+          { ... $F.setProperty(XMLInputFactory.SUPPORT_DTD, false); ... }
+
+  - id: rgr-insecure-java-deserialization
+    languages: [java]
+    severity: ERROR
+    message: >
+      Untrusted data deserialized with java.io.ObjectInputStream without an
+      allowlist ObjectInputFilter. Enables gadget-chain remote code execution.
+      CWE-502.
+    metadata:
+      cwe: "CWE-502"
+      owasp: "A08:2021 Software and Data Integrity Failures"
+    patterns:
+      - pattern-inside: "$RT $M(...) { ... }"
+      - pattern: new ObjectInputStream(...)
+      - pattern-not-inside: "{ ... $OIS.setObjectInputFilter(...); ... }"
+
+  - id: rgr-xstream-without-security-framework
+    languages: [java]
+    severity: ERROR
+    message: >
+      XStream instance created without the security framework
+      (NoTypePermission.NONE + explicit allowlist). Permits arbitrary type
+      instantiation on fromXML(). CWE-502 / CVE-2013-7285.
+    metadata:
+      cwe: "CWE-502"
+    patterns:
+      - pattern-inside: "$RT $M(...) { ... }"
+      - pattern: new XStream(...)
+      - pattern-not-inside: "{ ... $X.addPermission(...); ... }"

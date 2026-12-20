@@ -1,0 +1,30 @@
+# РГР з дисципліни "Безпека програмного забезпечення", варіант 3.
+# Ізольоване середовище для аудиту OWASP WebGoat (профіль: серіалізація та XXE).
+#
+# Запуск:  docker compose up --build
+# Доступ:  http://127.0.0.1:8080/WebGoat   (WebWolf: http://127.0.0.1:9090/WebWolf)
+#
+# Застосунок умисно вразливий, тому:
+#  - порти прив'язані лише до петлі 127.0.0.1 (не доступні з мережі);
+#  - вихідний трафік контейнера вимкнено (internal: true), окрім демонстрації
+#    blind XXE у межах самого compose-середовища (WebWolf в тій самій мережі).
+services:
+  webgoat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rgr-webgoat:audit
+    container_name: rgr-webgoat
+    ports:
+      - "127.0.0.1:8080:8080"   # WebGoat
+      - "127.0.0.1:9090:9090"   # WebWolf (приймач OOB для blind XXE)
+    environment:
+      - TZ=Europe/Kyiv
+    networks:
+      - rgr-isolated
+    restart: "no"
+
+networks:
+  rgr-isolated:
+    driver: bridge
+    internal: true   # без маршруту до зовнішньої мережі
