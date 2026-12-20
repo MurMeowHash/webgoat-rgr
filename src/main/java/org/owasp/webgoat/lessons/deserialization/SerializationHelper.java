@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
@@ -16,6 +17,9 @@ public class SerializationHelper {
   public static Object fromString(String s) throws IOException, ClassNotFoundException {
     byte[] data = Base64.getDecoder().decode(s);
     ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(data));
+    // Security fix (CWE-502): allowlist filter - only JDK value types may be
+    // deserialized; application/gadget classes are rejected before resolution.
+    ois.setObjectInputFilter(SerializationHelper::onlyJdkValueTypes);
     Object o = ois.readObject();
     ois.close();
     return o;
@@ -47,5 +51,18 @@ public class SerializationHelper {
       hexChars[j * 2 + 1] = hexArray[v & 0x0F];
     }
     return new String(hexChars);
+  }
+  private static ObjectInputFilter.Status onlyJdkValueTypes(ObjectInputFilter.FilterInfo info) {
+    Class<?> clazz = info.serialClass();
+    if (clazz == null) {
+      return ObjectInputFilter.Status.UNDECIDED;
+    }
+    String name = clazz.getName();
+    while (name.startsWith("[")) {
+      name = name.substring(1).replaceAll("^L|;$", "");
+    }
+    return name.startsWith("java.")
+        ? ObjectInputFilter.Status.ALLOWED
+        : ObjectInputFilter.Status.REJECTED;
   }
 }

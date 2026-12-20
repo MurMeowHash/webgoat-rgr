@@ -23,6 +23,7 @@
 package org.owasp.webgoat.lessons.deserialization;
 
 import java.io.ByteArrayInputStream;
+import java.io.ObjectInputFilter;
 import java.io.IOException;
 import java.io.InvalidClassException;
 import java.io.ObjectInputStream;
@@ -56,6 +57,13 @@ public class InsecureDeserializationTask extends AssignmentEndpoint {
 
     try (ObjectInputStream ois =
         new ObjectInputStream(new ByteArrayInputStream(Base64.getDecoder().decode(b64token)))) {
+      // Security fix (CWE-502, insecure deserialization): install a JEP-290
+      // look-ahead ObjectInputFilter that allowlists only JDK value types and
+      // rejects every application/gadget class before it is resolved. The
+      // malicious org.dummy.insecure.framework.VulnerableTaskHolder (whose
+      // readObject() runs an OS command) is therefore rejected with an
+      // InvalidClassException and no code is executed.
+      ois.setObjectInputFilter(InsecureDeserializationTask::onlyJdkValueTypes);
       before = System.currentTimeMillis();
       Object o = ois.readObject();
       if (!(o instanceof VulnerableTaskHolder)) {
@@ -81,5 +89,23 @@ public class InsecureDeserializationTask extends AssignmentEndpoint {
       return failed(this).build();
     }
     return success(this).build();
+  }
+  /**
+   * Allowlist filter: permit only JDK value types (java.*), reject everything else. This prevents
+   * gadget-chain remote code execution via untrusted serialized data (CWE-502).
+   */
+  private static ObjectInputFilter.Status onlyJdkValueTypes(ObjectInputFilter.FilterInfo info) {
+    Class<?> clazz = info.serialClass();
+    if (clazz == null) {
+      return ObjectInputFilter.Status.UNDECIDED;
+    }
+    String name = clazz.getName();
+    while (name.startsWith("[")) {
+      name = name.substring(1).replaceAll("^L|;$", "");
+    }
+    if (name.startsWith("java.")) {
+      return ObjectInputFilter.Status.ALLOWED;
+    }
+    return ObjectInputFilter.Status.REJECTED;
   }
 }

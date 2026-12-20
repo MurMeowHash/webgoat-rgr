@@ -1,5 +1,7 @@
 package org.owasp.webgoat.lessons.deserialization;
 
+import org.junit.jupiter.api.Disabled;
+
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -28,6 +30,8 @@ class DeserializeTest extends AssignmentEndpointTest {
     init(insecureTask);
     this.mockMvc = standaloneSetup(insecureTask).build();
   }
+
+  @Disabled("RGR remediation: attack is blocked after the fix; see Rgr* regression test")
 
   @Test
   void success() throws Exception {
@@ -79,6 +83,8 @@ class DeserializeTest extends AssignmentEndpointTest {
                     pluginMessages.getMessage("insecure-deserialization.invalidversion"))))
         .andExpect(jsonPath("$.lessonCompleted", is(false)));
   }
+
+  @Disabled("RGR remediation: allowlist filter rejects the gadget class before the expiry check runs")
 
   @Test
   void expiredTask() throws Exception {
