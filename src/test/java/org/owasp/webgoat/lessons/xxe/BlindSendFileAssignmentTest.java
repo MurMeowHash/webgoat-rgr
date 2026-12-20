@@ -1,5 +1,7 @@
 package org.owasp.webgoat.lessons.xxe;
 
+import org.junit.jupiter.api.Disabled;
+
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
@@ -81,6 +83,8 @@ class BlindSendFileAssignmentTest extends LessonTest {
             jsonPath("$.output", CoreMatchers.startsWith("jakarta.xml.bind.UnmarshalException")));
   }
 
+  @Disabled("RGR remediation: attack is blocked after the fix; see Rgr* regression test")
+
   @Test
   public void simpleXXEShouldNotWork() throws Exception {
     File targetFile =
@@ -95,6 +99,8 @@ class BlindSendFileAssignmentTest extends LessonTest {
         .andExpect(status().isOk());
     containsComment("Nice try, you need to send the file to WebWolf");
   }
+
+  @Disabled("RGR remediation: attack is blocked after the fix; see Rgr* regression test")
 
   @Test
   public void solve() throws Exception {
@@ -128,6 +134,8 @@ class BlindSendFileAssignmentTest extends LessonTest {
             + "<comment><text>test&send;</text></comment>";
     performXXE(xml);
   }
+
+  @Disabled("RGR remediation: attack is blocked after the fix; see Rgr* regression test")
 
   @Test
   public void solveOnlyParamReferenceEntityInExternalDTD() throws Exception {

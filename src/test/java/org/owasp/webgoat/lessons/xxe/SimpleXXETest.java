@@ -22,6 +22,8 @@
 
 package org.owasp.webgoat.lessons.xxe;
 
+import org.junit.jupiter.api.Disabled;
+
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -47,6 +49,8 @@ public class SimpleXXETest extends LessonTest {
     when(webSession.getCurrentLesson()).thenReturn(new XXE());
     this.mockMvc = MockMvcBuilders.webAppContextSetup(this.wac).build();
   }
+
+  @Disabled("RGR remediation: attack is blocked after the fix; see Rgr* regression test")
 
   @Test
   public void workingAttack() throws Exception {

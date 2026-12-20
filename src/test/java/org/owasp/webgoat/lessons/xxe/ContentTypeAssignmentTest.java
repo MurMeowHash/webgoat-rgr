@@ -22,6 +22,8 @@
 
 package org.owasp.webgoat.lessons.xxe;
 
+import org.junit.jupiter.api.Disabled;
+
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -64,6 +66,8 @@ public class ContentTypeAssignmentTest extends LessonTest {
                 "$.feedback",
                 CoreMatchers.is(messages.getMessage("xxe.content.type.feedback.json"))));
   }
+
+  @Disabled("RGR remediation: attack is blocked after the fix; see Rgr* regression test")
 
   @Test
   public void workingAttack() throws Exception {
