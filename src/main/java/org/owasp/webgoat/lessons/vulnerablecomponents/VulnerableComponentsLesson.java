@@ -23,6 +23,7 @@
 package org.owasp.webgoat.lessons.vulnerablecomponents;
 
 import com.thoughtworks.xstream.XStream;
+import com.thoughtworks.xstream.security.NoTypePermission;
 import org.apache.commons.lang3.StringUtils;
 import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
 import org.owasp.webgoat.container.assignments.AssignmentHints;
@@ -41,6 +42,14 @@ public class VulnerableComponentsLesson extends AssignmentEndpoint {
     XStream xstream = new XStream();
     xstream.setClassLoader(Contact.class.getClassLoader());
     xstream.alias("contact", ContactImpl.class);
+    // Security fix (CWE-502 / CVE-2013-7285): enable the XStream security
+    // framework. Deny all types by default, then allow only the expected
+    // Contact hierarchy. Arbitrary gadget types (dynamic proxies,
+    // ProcessBuilder, EventHandler, ...) can no longer be instantiated from
+    // untrusted XML. Requires XStream >= 1.4.7 (dependency bumped to 1.4.21).
+    xstream.addPermission(NoTypePermission.NONE);
+    xstream.allowTypeHierarchy(Contact.class);
+    xstream.allowTypes(new Class[] {ContactImpl.class});
     xstream.ignoreUnknownElements();
     Contact contact = null;
 

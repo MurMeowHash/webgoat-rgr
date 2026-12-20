@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.thoughtworks.xstream.XStream;
+import com.thoughtworks.xstream.security.NoTypePermission;
 import com.thoughtworks.xstream.io.StreamException;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,9 @@ public class VulnerableComponentsLessonTest {
     XStream xstream = new XStream();
     xstream.setClassLoader(Contact.class.getClassLoader());
     xstream.alias("contact", ContactImpl.class);
+    xstream.addPermission(NoTypePermission.NONE);
+    xstream.allowTypeHierarchy(Contact.class);
+    xstream.allowTypes(new Class[] {ContactImpl.class});
     xstream.ignoreUnknownElements();
     assertNotNull(xstream.fromXML(contact));
   }
@@ -62,6 +66,9 @@ public class VulnerableComponentsLessonTest {
     XStream xstream = new XStream();
     xstream.setClassLoader(Contact.class.getClassLoader());
     xstream.alias("contact", ContactImpl.class);
+    xstream.addPermission(NoTypePermission.NONE);
+    xstream.allowTypeHierarchy(Contact.class);
+    xstream.allowTypes(new Class[] {ContactImpl.class});
     xstream.ignoreUnknownElements();
     Exception e =
         assertThrows(
@@ -75,6 +82,9 @@ public class VulnerableComponentsLessonTest {
     XStream xstream = new XStream();
     xstream.setClassLoader(Contact.class.getClassLoader());
     xstream.alias("contact", ContactImpl.class);
+    xstream.addPermission(NoTypePermission.NONE);
+    xstream.allowTypeHierarchy(Contact.class);
+    xstream.allowTypes(new Class[] {ContactImpl.class});
     xstream.ignoreUnknownElements();
     Exception e =
         assertThrows(

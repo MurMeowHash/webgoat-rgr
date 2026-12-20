@@ -146,8 +146,8 @@
     <webwolf.context>/</webwolf.context>
     <wiremock.version>2.27.2</wiremock.version>
     <xml-resolver.version>1.2</xml-resolver.version>
-    <xstream.version>1.4.5</xstream.version>
-    <!-- do not update necessary for lesson -->
+    <xstream.version>1.4.21</xstream.version>
+    <!-- CWE-502/CVE fix: patched XStream with security framework (RGR) -->
     <zxcvbn.version>1.8.0</zxcvbn.version>
   </properties>
 
