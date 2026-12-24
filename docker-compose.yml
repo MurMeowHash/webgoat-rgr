@@ -15,16 +15,39 @@ services:
       dockerfile: Dockerfile
     image: rgr-webgoat:audit
     container_name: rgr-webgoat
-    ports:
-      - "127.0.0.1:8080:8080"   # WebGoat
-      - "127.0.0.1:9090:9090"   # WebWolf (приймач OOB для blind XXE)
+    # Портів напряму немає: у мережі internal Docker не публікує порти.
+    # Доступ з хоста дають шлюзи нижче, а сам WebGoat лишається без виходу в інтернет.
     environment:
       - TZ=Europe/Kyiv
     networks:
       - rgr-isolated
     restart: "no"
 
+  # TCP-шлюзи: стоять в обох мережах і пересилають лише 127.0.0.1:8080/9090
+  # хоста на WebGoat/WebWolf у ізольованій мережі.
+  gateway-webgoat:
+    image: alpine/socat:1.8.0.3
+    container_name: rgr-gateway-webgoat
+    command: TCP-LISTEN:8080,fork,reuseaddr TCP:rgr-webgoat:8080
+    ports:
+      - "127.0.0.1:8080:8080"   # WebGoat
+    networks: [rgr-isolated, rgr-edge]
+    depends_on: [webgoat]
+    restart: "no"
+
+  gateway-webwolf:
+    image: alpine/socat:1.8.0.3
+    container_name: rgr-gateway-webwolf
+    command: TCP-LISTEN:9090,fork,reuseaddr TCP:rgr-webgoat:9090
+    ports:
+      - "127.0.0.1:9090:9090"   # WebWolf (приймач OOB для blind XXE)
+    networks: [rgr-isolated, rgr-edge]
+    depends_on: [webgoat]
+    restart: "no"
+
 networks:
   rgr-isolated:
     driver: bridge
     internal: true   # без маршруту до зовнішньої мережі
+  rgr-edge:
+    driver: bridge   # лише для публікації портів шлюзів на 127.0.0.1
